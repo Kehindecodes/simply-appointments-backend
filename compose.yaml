@@ -8,11 +8,11 @@ services:
     ports:
       - "5050:5050"
     environment:
-      - DB_HOST=postgres
-      - DB_PORT=5432
-      - DB_USERNAME=postgres
-      - DB_PASSWORD=8614
-      - DB_NAME=simply-appointments-db
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: "${POSTGRES_PASSWORD:-1234}"
+      DB_NAME: simply-appointments-db
     depends_on:
       - postgres
     restart: always
@@ -22,41 +22,17 @@ services:
       - .:/usr/src/app
       - /usr/src/app/node_modules
 
-  server-prod:
-    build:
-      context: .
-      dockerfile: Dockerfile.prod
-    container_name: simply-appointments-api-prod
-    ports:
-      - "5050:5050"
-    environment:
-      - DB_HOST=postgres
-      - DB_PORT=5432
-      - DB_USERNAME=postgres
-      - DB_PASSWORD=1234
-      - DB_NAME=simply-appointments-db
-    depends_on:
-      - postgres
-    restart: always
-    networks:
-      - Simply-Appointments
-
   postgres:
-    image: postgres
+    image: postgres:17
     container_name: simply-appointments-db
     ports:
-      - "5450:5450"
+      - "5450:5432"
     restart: always
     environment:
-      - POSTGRES_USERNAME=postgres
-      - POSTGRES_DATABASE=simply-appointments-db
-      - POSTGRES_PASSWORD=1234
+      POSTGRES_USER: postgres
+      POSTGRES_DB: simply-appointments-db
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-1234}"
     networks:
       - Simply-Appointments
     volumes:
       - ./postgres_data:/var/lib/postgresql/data
-
-networks:
-  Simply-Appointments:
-volumes:
-  postgres_data:
